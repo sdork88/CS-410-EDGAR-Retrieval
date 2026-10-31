@@ -1,0 +1,12 @@
+pyserini
+edgartools
+requests
+python-dotenv
+tqdm
+numpy
+scipy
+pandas
+pyarrow
+scikit-learn
+umap-learn
+plotly
