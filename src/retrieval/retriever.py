@@ -15,5 +15,5 @@ class Retriever:
         return results
 
     def hybrid_retrieve(self, query: str):
-        # TODo
+        print(f"Hybrid retrieval for query: {query}")
         return results
