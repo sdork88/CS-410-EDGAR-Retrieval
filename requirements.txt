@@ -10,3 +10,4 @@ pyarrow
 scikit-learn
 umap-learn
 plotly
+sentence-transformers
