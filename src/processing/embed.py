@@ -1,3 +1,31 @@
+#  loads pre-trained models that turn text into numbers.
+from sentence_transformers import SentenceTransformer
+
+# Load a small, free embedding model.
+# It turns any piece of text into a list of 384 numbers.
+# Texts with similar meaning get similar numbers.
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
 def embed(text: str):
-    #todo
+ # text can be ONE string ("oil prices fell")
+    # or a LIST of strings (all the chunks from ingest.py)
+    #
+    # normalize_embeddings=True scales every vector to length 1.
+    # That way, the dot product of two vectors = how similar they are
+    # (1 = same meaning, 0 = unrelated). The retriever can use this.
+
+
+    # The model always expects a list, so wrap a single string in one
+    if isinstance(text, str):
+        embeddings = model.encode([text], normalize_embeddings=True)
+        return embeddings[0]  # one string -> one vector of 384 
+
+    embeddings = model.encode(text, normalize_embeddings=True)
+    return embeddings # list of N strings -> N vectors (N x 384)
+    
+    
+    
+    
+    
+    
     return embeddings
