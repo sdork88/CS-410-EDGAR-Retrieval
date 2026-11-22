@@ -1,6 +1,5 @@
 import os
 import subprocess
-import sys
 
 def build_bm25_index(input_dir: str, index_dir: str):
     """Build a Lucene BM25 index with Pyserini from a folder of JSONL files.
