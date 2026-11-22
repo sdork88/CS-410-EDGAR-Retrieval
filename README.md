@@ -15,6 +15,8 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 export JAVA_HOME=$(brew --prefix openjdk@21)
 pip install -r requirements.txt
+sudo apt-get update
+sudo apt-get install python3-tk
 mkdir -p data/corpus data/index data/output
 cp .env.example .env
 ```
@@ -23,3 +25,7 @@ Then put your name and email in `SEC_USER_AGENT` in `.env` (the SEC requires it)
 
 Next time, just run `source .venv/bin/activate`.
 
+To test the UI run 
+```
+python -m main
+```
