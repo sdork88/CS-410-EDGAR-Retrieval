@@ -3,6 +3,7 @@ import json
 
 from src.ingestion.edgar_api import get_text
 from src.processing.chunk import chunk_text
+from src.processing.clean import clean_text
 
 INDUSTRIES = {"energy": ["XOM","CVX","COP","OXY", "DVN"],"healthcare": ["JNJ", "UNH", "PFE","ABT","HCA"],
               "wellness": ["PLNT","HLF","USNA","MED", "NUS"],"retail": ["M", "KSS", "DDS","GME","AAP"],}
@@ -28,7 +29,7 @@ for industry, tickers in INDUSTRIES.items():
                 if text is None:
                     continue
 
-                chunks = chunk_text(text)
+                chunks = chunk_text(clean_text(text))
                 for i, chunk in enumerate(chunks):
                     doc = {"id": f"{ticker}_{year}_{i}", "contents": chunk,
                            "company": ticker, "industry": industry, "year": year}
