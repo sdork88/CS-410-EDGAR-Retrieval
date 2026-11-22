@@ -1,4 +1,6 @@
 from langchain_core.retrievers import BaseRetriever
+from pyserini.search.lucene import LuceneSearcher
+import json
 
 class Retriever:
 
@@ -10,14 +12,14 @@ class Retriever:
         self.bm25_searcher = LuceneSearcher(self.index_dir)
         self.bm25_searcher.set_bm25(self.k1, self.b)
 
-    def bm25_retrieve(self, query: str):
+    def bm25_retrieve(self, query: str) -> list[dict]:
         """Retrieve the top-k chunks for a query using BM25.
 
         Args:
-            query: Free-text query.
+            query (str): Free-text query.
 
         Returns:
-            List of dicts with id, score, contents, company, industry and year.
+            list[dict]: List of dicts with id, score, contents, company, industry and year.
         """
 
         hits = self.bm25_searcher.search(query, k=self.k)
