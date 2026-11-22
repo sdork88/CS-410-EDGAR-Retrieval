@@ -6,7 +6,7 @@ BOILERPLATE_PATTERNS = [
     r"page \d+( of \d+)?",
 ]
 
-def remove_tables(text: str, max_ratio: float = 0.7) -> str:
+def remove_tables(text: str, max_ratio: float = 0.5) -> str:
     """
     Removes tables (lines that look like table rows, mostly digits, symbols or pipes)
 
