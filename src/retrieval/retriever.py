@@ -4,7 +4,7 @@ import json
 
 class Retriever:
 
-    def __init__(self, index_dir: str, k: int, k1: float, b: floaT):
+    def __init__(self, index_dir: str, k: int, k1: float, b: float):
         self.index_dir = index_dir
         self.k = k
         self.k1 = k1
