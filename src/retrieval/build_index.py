@@ -1,6 +1,8 @@
 import os
 import subprocess
 
+from src.utils.config import CORPUS_DIR, INDEX_DIR
+
 def build_bm25_index(input_dir: str, index_dir: str):
     """Build a Lucene BM25 index with Pyserini from a folder of JSONL files.
 
@@ -29,3 +31,8 @@ def build_bm25_index(input_dir: str, index_dir: str):
     print("Building index...")
     subprocess.run(cmd, check=True)
     print(f"Index built successfully at {index_dir}")
+
+
+if __name__ == "__main__":
+    # python -m src.retrieval.build_index
+    build_bm25_index(CORPUS_DIR, os.path.join(INDEX_DIR, "bm25"))

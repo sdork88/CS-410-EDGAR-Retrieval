@@ -1,5 +1,11 @@
 #  loads pre-trained models that turn text into numbers.
+import os
+
+import numpy as np
 from sentence_transformers import SentenceTransformer
+
+from src.postprocessing.cluster import load_docs
+from src.utils.config import OUTPUT_DIR
 
 # Load a small, free embedding model.
 # It turns any piece of text into a list of 384 numbers.
@@ -29,3 +35,11 @@ def embed(text: str):
     
     
     return embeddings
+
+if __name__ == "__main__":
+    # python -m src.processing.embed  -> OUTPUT_DIR/embeddings.npy (one row per corpus chunk)
+    path = os.path.join(OUTPUT_DIR, "embeddings.npy")
+    if os.path.exists(path):
+        raise SystemExit(f"{path} exists, skipping")
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    np.save(path, embed([d["contents"] for d in load_docs()]))

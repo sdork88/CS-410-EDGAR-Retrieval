@@ -25,6 +25,21 @@ Then put your name and email in `SEC_USER_AGENT` in `.env` (the SEC requires it)
 
 Next time, just run `source .venv/bin/activate`.
 
+## Processing pipeline
+
+`python -m main` runs `setup()` (from `setup.py`) first, which builds whatever is missing, in this order:
+
+```
+python -m src.ingestion.ingest        # data/corpus/*.jsonl
+python -m src.retrieval.build_index   # data/index/bm25
+python -m src.processing.embed        # data/output/embeddings.npy
+python -m src.postprocessing.cluster  # data/output/topics.json
+```
+
+Each can also be run by hand, or run `python setup.py` to build everything without opening the UI. Delete an output to rebuild it.
+
+`data/output/topics.json` is a list with one record per chunk: `id, company, industry, year, topic, confidence, x, y, x3, y3, z3`. Visualization code can read that file directly.
+
 To test the UI run 
 ```
 python -m main
