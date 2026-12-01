@@ -1,6 +1,13 @@
 from langchain_core.retrievers import BaseRetriever
 from pyserini.search.lucene import LuceneSearcher
 import json
+import os
+
+import numpy as np
+
+from src.processing.embed import embed
+from src.utils.config import OUTPUT_DIR
+from src.utils.corpus import load_docs
 
 class Retriever:
 
@@ -11,6 +18,12 @@ class Retriever:
         self.b = b
         self.bm25_searcher = LuceneSearcher(self.index_dir)
         self.bm25_searcher.set_bm25(self.k1, self.b)
+        self.load_dense()
+
+    def load_dense(self):
+        # One embedding per chunk, in the same order as load_docs()
+        self.docs = load_docs()
+        self.embeddings = np.load(os.path.join(OUTPUT_DIR, "embeddings.npy"))
 
     def bm25_retrieve(self, query: str) -> list[dict]:
         """Retrieve the top-k chunks for a query using BM25.
@@ -31,10 +44,20 @@ class Retriever:
 
         return results
     
-    def semantic_retrieve(self, query: str):
-        # TODo
-        return results
+    def semantic_retrieve(self, query: str) -> list[dict]:
+        """Retrieve the top-k chunks for a query by embedding similarity."""
 
-    def hybrid_retrieve(self, query: str):
-        print(f"Hybrid retrieval for query: {query}")
-        return results
+        scores = self.embeddings @ embed(query) # this is equivilant to cosine similarity since teh vectors are normalized
+        top = np.argsort(-scores)[:self.k]
+        return [{**self.docs[i], "score": float(scores[i])} for i in top]
+
+    def hybrid_retrieve(self, query: str, rrf_k: int = 60) -> list[dict]:
+        """Combine BM25 and semantic results with reciprocal rank fusion.
+        """
+
+        fused = {}
+        for results in (self.bm25_retrieve(query), self.semantic_retrieve(query)):
+            for rank, doc in enumerate(results):
+                entry = fused.setdefault(doc["id"], {**doc, "score": 0.0})
+                entry["score"] += 1 / (rrf_k +rank + 1)
+        return sorted(fused.values(), key=lambda d: -d["score"])[:self.k]
