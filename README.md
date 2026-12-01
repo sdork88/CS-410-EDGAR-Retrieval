@@ -38,7 +38,7 @@ python -m src.postprocessing.cluster  # data/output/topics.json
 
 Each can also be run by hand, or run `python setup.py` to build everything without opening the UI. Delete an output to rebuild it.
 
-`data/output/topics.json` is a list with one record per chunk: `id, company, industry, year, topic, confidence, x, y, x3, y3, z3`. Visualization code can read that file directly.
+Plotting: fill in `plot_topics(records, dims)` at the bottom of `src/postprocessing/cluster.py` (`dims` is 2 or 3). Get the data with `load_records()`; the fields of each record (topic, year, company, 2D/3D coordinates, hover text, ...) are listed in the comment above `run()`.
 
 To test the UI run 
 ```
