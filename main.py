@@ -20,8 +20,8 @@ def main() -> None:
     # Dropdown label -> function that runs it
     search_functions = {
         "BM25": retriever.bm25_retrieve,
-        # "Semantic": retriever.semantic_retrieve, 
-        # "Hybrid": retriever.hybrid_retrieve,
+        "Semantic": retriever.semantic_retrieve,
+        "Hybrid": retriever.hybrid_retrieve,
     }
 
     root = tk.Tk()

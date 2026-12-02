@@ -4,8 +4,8 @@ import os
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from src.postprocessing.cluster import load_docs
 from src.utils.config import OUTPUT_DIR
+from src.utils.corpus import load_docs
 
 # Load a small, free embedding model.
 # It turns any piece of text into a list of 384 numbers.

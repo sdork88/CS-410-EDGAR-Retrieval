@@ -1,4 +1,3 @@
-import glob
 import json
 import os
 
@@ -6,22 +5,14 @@ import numpy as np
 from sklearn.cluster import AgglomerativeClustering
 import umap
 
-from src.utils.config import CORPUS_DIR, OUTPUT_DIR
+from src.utils.config import OUTPUT_DIR
+from src.utils.corpus import load_docs
 
 TOPICS_FILE = os.path.join(OUTPUT_DIR, "topics.json")
 NUM_TOPICS = 5 #
 
 
 # ---- Load / save
-
-def load_docs():
-    # every chunk in the corpus: id, contents, company, industry, year
-    docs = []
-    for path in sorted(glob.glob(os.path.join(CORPUS_DIR, "*.jsonl"))):
-        with open(path, encoding="utf-8") as f:
-            docs += [json.loads(line) for line in f if line.strip()]
-    return docs
-
 
 def load_records():
     # the records written by run(); this is what plot_topics() takes
