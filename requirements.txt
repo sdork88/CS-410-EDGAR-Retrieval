@@ -13,4 +13,4 @@ plotly
 sentence-transformers
 langchain_core
 customtkinter
-textblobx
+textblob
