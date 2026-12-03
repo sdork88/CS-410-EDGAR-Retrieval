@@ -1,4 +1,6 @@
-def extract_sentiments(texts: list):
-    # simple sentiment extractor    
+from textblob import TextBlob
 
-    return sentiment_scores #(-1)->(1) scores for each chunk
+def extract_sentiments(texts: list) -> float:
+    # simple sentiment extractor    
+    blob = TextBlob(text)
+    return blob.sentiment.polarity
