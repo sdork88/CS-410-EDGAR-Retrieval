@@ -8,6 +8,9 @@ import umap
 from src.utils.config import OUTPUT_DIR
 from src.utils.corpus import load_docs
 
+import pandas as pd
+import plotly.express as px
+
 TOPICS_FILE = os.path.join(OUTPUT_DIR, "topics.json")
 NUM_TOPICS = 5 #
 
@@ -89,7 +92,44 @@ def plot_topics(records=None, dims=2):
         records = load_records()
     if not records:
         raise ValueError("no records; run `python -m src.postprocessing.cluster` first")
+    
+    df = pd.DataFrame(records)
+    # plot 2d
+    cluster_plot_2d = px.scatter(
+        df,
+        x="x",
+        y="y",
+        color = "topic",
+        size = "confidence",
+        hover_name = "id",
+        hover_data = ["company", "industry", "year", "topic", "text"],
+        symbol = "topic",
+        #height = 500,
+        #width = 700
+    )
 
+    cluster_plot_2d.show()
+    cluster_plot_2d.write_html("cluster_plot_2d.html", auto_open=True)
+
+    # plot 3d
+    cluster_plot_3d = px.scatter_3d(
+        df,
+        x="x3",
+        y="y3",
+        z="z3",
+        color = "topic",
+        size = "confidence",
+        hover_name = "id",
+        hover_data = ["company", "industry", "year", "topic", "text"],
+        symbol = "topic",
+        #height = 500,
+        #width = 700
+    )
+
+    cluster_plot_3d.show()
+    cluster_plot_3d.write_html("cluster_plot_3d.html", auto_open=True)
+
+    
     # TODO: build the interactive figure from coords, topics, years, industries and hover
     # can save a plotly plot to html for intereactive or find another static method just an idea.
     raise NotImplementedError
