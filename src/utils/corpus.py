@@ -5,8 +5,12 @@ import os
 from src.utils.config import CORPUS_DIR
 
 
-def load_docs():
-    # every chunk in the corpus: id, contents, company, industry, year
+def load_docs() -> list[dict]:
+    """Load every chunk of the corpus from its JSONL files.
+
+    Returns:
+        list[dict]: List of dicts with id, contents, company, industry and year.
+    """
     docs = []
     for path in sorted(glob.glob(os.path.join(CORPUS_DIR, "*.jsonl"))):
         with open(path, encoding="utf-8") as f:

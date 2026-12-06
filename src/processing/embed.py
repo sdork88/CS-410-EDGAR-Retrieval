@@ -12,15 +12,16 @@ from src.utils.corpus import load_docs
 # Texts with similar meaning get similar numbers.
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
-def embed(text: str):
- # text can be ONE string ("oil prices fell")
-    # or a LIST of strings (all the chunks from ingest.py)
-    #
-    # normalize_embeddings=True scales every vector to length 1.
-    # That way, the dot product of two vectors = how similar they are
-    # (1 = same meaning, 0 = unrelated). The retriever can use this.
+def embed(text: str | list[str]) -> np.ndarray:
+    """Convert text into normalized sentence embeddings.
 
+    Args:
+        text (str | list[str]): One string or a list of strings.
 
+    Returns:
+        np.ndarray: A vector for a single string, or a matrix 
+        for a list of N strings.
+    """
     # The model always expects a list, so wrap a single string in one
     if isinstance(text, str):
         embeddings = model.encode([text], normalize_embeddings=True)
@@ -29,12 +30,6 @@ def embed(text: str):
     embeddings = model.encode(text, normalize_embeddings=True)
     return embeddings # list of N strings -> N vectors (N x 384)
     
-    
-    
-    
-    
-    
-    return embeddings
 
 if __name__ == "__main__":
     # python -m src.processing.embed  -> OUTPUT_DIR/embeddings.npy (one row per corpus chunk)

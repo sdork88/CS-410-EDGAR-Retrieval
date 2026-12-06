@@ -8,7 +8,7 @@ from setup import setup
 
 
 def main() -> None:
-    """Load the retriever once, connect it to the UI and open the window.
+    """Run all the setup, load the retriever once, connect it to the UI and open the window.
 
     Returns:
         None: Blocks until the window is closed.

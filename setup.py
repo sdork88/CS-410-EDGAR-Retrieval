@@ -11,11 +11,16 @@ SETUP_STEPS = [
     (os.path.join(INDEX_DIR, "bm25"), "src.retrieval.build_index"),
     (os.path.join(OUTPUT_DIR, "embeddings.npy"), "src.processing.embed"),
     (os.path.join(OUTPUT_DIR, "topics.json"), "src.postprocessing.cluster"),
+    #('textblob.download_corpora')
 ]
 
 
 def setup() -> None:
-    """Run each data-building step whose output is missing (each in its own process)."""
+    """Run each data-building step whose output is missing.
+    
+    Returns:
+        None
+    """
     for output, module in SETUP_STEPS:
         if glob.glob(output):
             continue

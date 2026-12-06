@@ -20,8 +20,15 @@ class Retriever:
         self.bm25_searcher.set_bm25(self.k1, self.b)
         self.load_dense()
 
-    def load_dense(self):
-        # One embedding per chunk, in the same order as load_docs()
+    def load_dense(self) -> None:
+        """Load the corpus chunks and their saved embeddings for semantic search.
+
+        Embeddings are stored in the same order as the chunks returned by load_docs(),
+        so row i of the embedding matrix belongs to chunk i.
+
+        Returns:
+            None
+        """
         self.docs = load_docs()
         self.embeddings = np.load(os.path.join(OUTPUT_DIR, "embeddings.npy"))
 
@@ -45,7 +52,15 @@ class Retriever:
         return results
     
     def semantic_retrieve(self, query: str) -> list[dict]:
-        """Retrieve the top-k chunks for a query by embedding similarity."""
+        """Retrieve the top-k chunks for a query by embedding similarity.
+
+        Args:
+            query (str): Free-text query.
+
+        Returns:
+            list[dict]: List of dicts with id, score, contents, company, industry and year,
+                sorted from most to least similar.
+        """
 
         scores = self.embeddings @ embed(query) # this is equivilant to cosine similarity since teh vectors are normalized
         top = np.argsort(-scores)[:self.k]
@@ -53,6 +68,14 @@ class Retriever:
 
     def hybrid_retrieve(self, query: str, rrf_k: int = 60) -> list[dict]:
         """Combine BM25 and semantic results with reciprocal rank fusion.
+
+        Args:
+            query (str): Free-text query.
+            rrf_k (int): Constant that controls how much top ranks outweigh lower ones.
+
+        Returns:
+            list[dict]: List of dicts with id, score, contents, company, industry and year,
+                sorted from highest to lowest fused score.
         """
 
         fused = {}

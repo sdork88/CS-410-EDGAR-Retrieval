@@ -10,6 +10,7 @@ from src.utils.corpus import load_docs
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 
 TOPICS_FILE = os.path.join(OUTPUT_DIR, "topics.json")
 NUM_TOPICS = 5 #
@@ -17,7 +18,12 @@ NUM_TOPICS = 5 #
 
 # ---- Load / save
 
-def load_records():
+def load_records() -> list[dict]:
+    """Load the topic records saved by run().
+
+    Returns:
+        list[dict]: Records read from the topics JSON file-
+    """
     # the records written by run(); this is what plot_topics() takes
     with open(TOPICS_FILE, encoding="utf-8") as f:
         return json.load(f)
@@ -25,10 +31,20 @@ def load_records():
 
 # ---- Clustering
 
-def reduce(embeddings, n=2):
-    # UMAP down to n dimensions. random_state makes it single-threaded, which avoids
-    # the parallel code that crashes when run next to the UI and pyserini.
-    # Returns the fitted reducer (for transform) and the reduced points.
+def reduce(embeddings: np.ndarray, n: int = 2) -> tuple[umap.UMAP, np.ndarray]:
+    """Reduce embeddings to fewer dimensions with UMAP.
+
+    A fixed random_state makes UMAP single-threaded, which avoids the parallel
+    code that crashes when run next to the UI and pyserini.
+
+    Args:
+        embeddings (np.ndarray): Embedding matrix with one row per chunk.
+        n (int): Number of dimensions to keep.
+
+    Returns:
+        tuple[umap.UMAP, np.ndarray]: Fitted reducer and the
+            reduced points.
+    """
     embeddings = np.asarray(embeddings)
     reducer = umap.UMAP(
         n_components=min(n, embeddings.shape[1]),
@@ -38,8 +54,17 @@ def reduce(embeddings, n=2):
     return reducer, reducer.fit_transform(embeddings)
 
 
-def fit(embeddings, num_topics):
-    # reduces to 2D and clusters. Returns reducer, labels (topic per chunk) and centroids.
+def fit(embeddings: np.ndarray, num_topics: int) -> tuple[umap.UMAP, np.ndarray, np.ndarray]:
+    """Reduce embeddings to 2D and cluster them into topics.
+
+    Args:
+        embeddings (np.ndarray): Embedding matrix with one row per chunk.
+        num_topics (int): Number of topics to find.
+
+    Returns:
+        tuple[umap.UMAP, np.ndarray, np.ndarray]: Fitted UMAP reducer, topic label
+            for each chunk, and the centroid of each topic.
+    """
     reducer, reduced = reduce(embeddings)
     labels = AgglomerativeClustering(n_clusters=num_topics).fit_predict(reduced)
     centroids = np.vstack(
@@ -48,8 +73,17 @@ def fit(embeddings, num_topics):
     return reducer, labels, centroids
 
 
-def transform(reducer, centroids, embeddings):
-    # (n_docs, num_topics) topic probabilities; closer to a centroid = higher
+def transform(reducer: umap.UMAP, centroids: np.ndarray, embeddings: np.ndarray) -> np.ndarray:
+    """Compute the topic distribution of each document from its distance to the topic centroids.z
+
+    Args:
+        reducer (umap.UMAP): Fitted reducer.
+        centroids (np.ndarray): Topic centroids in the reduced space.
+        embeddings (np.ndarray): Embedding matrix with one row per document.
+
+    Returns:
+        np.ndarray: Topic probabilities.
+    """
     reduced = reducer.transform(np.asarray(embeddings))
     dists = np.linalg.norm(reduced[:, None, :] - centroids[None, :, :], axis=2)
     logits = -dists
@@ -58,7 +92,15 @@ def transform(reducer, centroids, embeddings):
     topic_distributions = probs / probs.sum(axis=1, keepdims=True)
     return topic_distributions
 
-def run(num_topics=NUM_TOPICS):
+def run(num_topics: int = NUM_TOPICS) -> None:
+    """Cluster the corpus into topics and save the records used for plotting.
+
+    Args:
+        num_topics (int): Number of topics to find.
+
+    Returns:
+        None
+    """
     docs = load_docs()
     embeddings = np.load(os.path.join(OUTPUT_DIR, "embeddings.npy"))
 
@@ -79,13 +121,16 @@ def run(num_topics=NUM_TOPICS):
         json.dump(records, f)
     print(f"Wrote {len(records)} records -> {TOPICS_FILE}")
 
+def plot_topics(records: list[dict] | None = None, dims: int = 2) -> go.Figure:
+    """Plot the topic clusters as an interactive scatter plot.
 
-# plotting (TODO) you can also call this in main or place above run i put it at the bottom since it is incomplete.
+    Args:
+        records (list[dict] | None): Records written by run().
+        dims (int): 2 or 3.
 
-def plot_topics(records=None, dims=2):
-    # dims=2 -> plot x, y.  dims=3 -> plot x3, y3, z3.
-    # Ideas: color by topic or year, hover shows company / year / text, filter by industry / year.
-    # Return the figure for the UI to embed.
+    Returns:
+        go.Figure: Interactive Plotly figure.
+    """
     if dims not in (2, 3):
         raise ValueError("dims must be 2 or 3")
     if records is None:
@@ -128,11 +173,6 @@ def plot_topics(records=None, dims=2):
 
     cluster_plot_3d.show()
     cluster_plot_3d.write_html("cluster_plot_3d.html", auto_open=True)
-
-    
-    # TODO: build the interactive figure from coords, topics, years, industries and hover
-    # can save a plotly plot to html for intereactive or find another static method just an idea.
-    raise NotImplementedError
 
 
 if __name__ == "__main__":
