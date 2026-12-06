@@ -1,10 +1,47 @@
 # CS-410-EDGAR-Retrieval
 This is a repository for the CS 410 final project at UIUC
 
-Here is the project structure:
+The project structure is the following:
 - `src/` - contains the source code for the project
 - `data/` - corpus, index and outputs (not in git)
 - tickers and years are set at the top of `src/ingestion/ingest.py`
+
+## Implementation
+
+### Ingestion
+The ingestion pipeline downloads the raw 10-K fillings from the SEC EDGAR database. It uses the `edgartools` library to query EDGAR by ticker symbol. For each company and filing year, it retrieves the matching filings and extracts the plain text. The SEC requires every client to identify itself, so the user agent is read from an environment variable in a `.env` file with `python-dotenv`. 
+
+The corpus is built by a script that loops over four industries (energy, healthcare, wellness and retail), five companies per industry, and the filing years 2023 to 2025. For each ticket and year, the 10-K text is downloaded with the ingestion module, normalized by a cleaning step and split into chunks by a chunking step. Each chunk is stored as one JSON object with an identifier, its text, the company, industry and year.
+
+### Processing 
+
+The processing module turns each downloaded filing into text that is ready for retrieval.
+
+Cleaning uses only the `re` library, which is standard in python. It drops table-like lines which are lines where more than half of the non-space characters are not letters. It also drops lines that fully match boilerplate patters or page numbers.
+
+Fixed-sized chunking is made using python only, by splitting the text into chunks of 1,000 characters with a 10% overlap, so that sentences cut at a chunk boundary still appear whole in the neighboring chunk.
+
+Each chunk is then converted into a 384-dimensional vector with the `sentence-transformers` library and the pre-trained `all-MiniLM-L6-v2 model`. The vectors are normalized to unit length, so the dot product between two vectors measures their semantic similarity. The embeddings of the corpus are saved as a single numpy array, with one row per chunk in the same order as corpus files.
+
+### Retrieval
+
+The retrieval module supports three search modes over the chunked corpus. For keyword search, a BM25 index is build from the corpus with `pyserini` (Lucene), and queries are scored tieh BM25 using a configurable k1 and b parameters. 
+
+For semantic search, the query is embedded with the same `sentence-transformers` model used for the chunks. Because the vectors are normalized, a matrix product with the stored embeddings gives the cosine similarity of the query to every chunk, and the top-k chunks are returned. 
+
+Hybrid search runs both methods and merges their rankings with the reciprocal rank fusion, in which each chunk scores the sum of 1/(60 + rank) over the two lists. This rewards chunks that rank well in both lists without having to put BM25 scores and cosine similarities on the same scale. 
+All three methods return the same structure, a list of chunks with their metadata (company, industry, year) and a relevance score.
+
+### User interface
+
+The user interface is a local desktop application built with `tkinter` and styled with `customtkinter`. The main window has two tabs, Search and Analysis.
+
+In the Search tab, the user types a query, picks a retrieval method (BM25, Semantic or Hybrid) from a dropdown, and starts the search. Results are drawn as cards. Each card shows the chunk identifier, a score label formatted for the selected method, tags for company, industry and year, and a short text preview. A "View text" button shows the detail view of the full chunk.
+
+--- TO DO ANALYSIS TAB
+
+### Utils
+The shared utilities centralize the project's settings and data access. Configuration values are read with `python-dotenv` from environment variables, with defaults for each one. They include the corpus, index and output directories, the number of results returned per query (10), and the BM25 parameters k1 (0.9) and b (0.4).
 
 ## Setup
 
@@ -34,6 +71,7 @@ python -m src.ingestion.ingest        # data/corpus/*.jsonl
 python -m src.retrieval.build_index   # data/index/bm25
 python -m src.processing.embed        # data/output/embeddings.npy
 python -m src.postprocessing.cluster  # data/output/topics.json
+python -m textblob.download_corpora
 ```
 
 Each can also be run by hand, or run `python setup.py` to build everything without opening the UI. Delete an output to rebuild it.
@@ -44,3 +82,4 @@ To test the UI run
 ```
 python -m main
 ```
+
