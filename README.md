@@ -78,8 +78,29 @@ Each can also be run by hand, or run `python setup.py` to build everything witho
 
 Plotting: fill in `plot_topics(records, dims)` at the bottom of `src/postprocessing/cluster.py` (`dims` is 2 or 3). Get the data with `load_records()`; the fields of each record (topic, year, company, 2D/3D coordinates, hover text, ...) are listed in the comment above `run()`.
 
+
+
 To test the UI run 
 ```
 python -m main
 ```
+
+## Industry Selection, Motivation, and Use Cases
+We selected four representative industries with distinct market dynamics: Growing (Healthcare, and Wellness), Decreasing (Traditional Retail) and Fluctuating (Oil Energy). The selection also includes two similar industries (Healthcare and Wellness), allowing us to explore cross industry differences and similarities.
+These industries are used for illustrative use cases to demonstrate the application's functionalities, rather than conducting a comprehensive economic analysis.
+
+### Exploratory Questions:
+How do text patterns differ across growing, decreasing, fluctuating industries?
+How do two similar industries show more text similarity?
+How do text in a specific industry change over time?
+How does the same query perform differently or similarly across all industries?
+
+### Industry Background References:
+1. Oil Energy (Fluctuating): https://www.eia.gov/todayinenergy/detail.php?id=67865, EIA — Petroleum Markets Responded to Disruptions in the Middle East in the Second Quarter, U.S. Energy Information Administration, 2026.7
+2. Healthcare (Growing): https://www.healthaffairs.org/doi/10.1377/hlthaff.2026.00642, Healthcare: CMS — National Health Expenditure Projections, 2025–2034, Centers for Medicare & Medicaid Services, 2026.6
+3. Wellness (Growing): https://globalwellnessinstitute.org/wp-content/uploads/2026/02/2026_GOW-US_022026-final.pdf, Global Wellness Institute — The Global Wellness Economy: United States, Global Wellness Institute, 2026.2
+4. Traditional Retail (Decreasing): https://www.bls.gov/opub/mlr/2026/article/a-decade-of-employment-trends-in-retail-trade-2016-25.htm, BLS — A Decade of Employment Trends in Retail Trade, 2016–25, U.S. Bureau of Labor Statistics,  2026.11
+
+
+
 
