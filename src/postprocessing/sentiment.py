@@ -121,7 +121,7 @@ def plot_sentiment_for_results(results: list[dict], topic_records: list[dict],
     axes.set_xlabel("Filing year")
     axes.set_ylabel("Mean polarity (-1 to 1)")
     title = f"Mean sentiment per {group_by} over time"
-    axes.set_title(title + (" (groups found in the search results)" if results else ""))
+    axes.set_title(title + (" (topics found in the search results)" if results else ""))
     axes.legend(title = group_by.capitalize(), fontsize = 8, loc = "best")
     figure.tight_layout()
 
