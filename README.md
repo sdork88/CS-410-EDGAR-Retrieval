@@ -129,6 +129,16 @@ These industries are used for illustrative use cases to demonstrate the applicat
 3. Wellness (Growing): https://globalwellnessinstitute.org/wp-content/uploads/2026/02/2026_GOW-US_022026-final.pdf, Global Wellness Institute — The Global Wellness Economy: United States, Global Wellness Institute, 2026.2
 4. Traditional Retail (Decreasing): https://www.bls.gov/opub/mlr/2026/article/a-decade-of-employment-trends-in-retail-trade-2016-25.htm, BLS — A Decade of Employment Trends in Retail Trade, 2016–25, U.S. Bureau of Labor Statistics,  2026.11
 
+## Team contributions
 
+- **Scott** built the embedding step. Every chunk goes through a small sentence-transformer model, all-MiniLM-L6-v2, which turns it into a list of 384 numbers. Chunks that mean similar things end up with similar numbers, so we can find relevant text even when it doesn't use the same words as the query. That's what powers semantic search and half of the hybrid.
+
+- **Spencer** built the project setup which included stubbed out files, instructions and the github repository. Then he built out the clustering algorithm implementation which feeds into the visualization component of the UI. Lastly Spencer implemented the semantic search which utilized the dense embeddings to add another dimension to the search, which he then combined this with the BM25 for a hybrid search.
+
+- **Anthony** built a sentiment extractor using TextBlob. TextBlob determines sentiment using a rule-based, lexicon-driven approach powered by the pattern library. It breaks a passage into individual words to look up pre-assigned polarity scores in a built-in dictionary, while applying heuristic rules to adjust for negations (eg. “not”) and intensifiers (eg. “very”). Finally, TextBlob averages these adjusted word scores across the entire passage to output a single overall polarity (-1.0 to 1.0) rating.
+
+- **Yilin** developed 2D and 3D visualizations of the clustering results using Matplotlib, allowing users to explore detailed information by hovering individual data points and gain insights into underlying patterns. Yilin also proposed the idea of comparative analysis of the industries with distinct market analysis and collected data to support the industry selections and analysis.
+
+- **Andrea** built the text cleaning step, which removes table-like lines, boilerplate expressions and page headers. She then wrote the fixed-size chunking, with 1,000-character chunks and a 10% overlap so that an idea is not cut in half at a boundary. Next, she built the BM25 search, covering both the indexing and the retrieval. Finally, she built the UI in Tkinter, with two tabs: the Search tab, whose result cards include a sentiment tag, and the Analysis tab, where she integrated the cluster results and implemented the sentiment analysis graphs. 
 
 
