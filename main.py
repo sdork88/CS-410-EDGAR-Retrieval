@@ -1,8 +1,11 @@
 import os
 import tkinter as tk
+from functools import partial
 
-from src.utils.config import INDEX_DIR, K, K1, B
+from src.utils.config import INDEX_DIR, K, K1, B, OUTPUT_DIR
 from src.retrieval.retriever import Retriever
+from src.postprocessing.sentiment import load_sentiment_records, plot_sentiment_for_results
+from src.postprocessing.cluster import load_topic_records, plot_topics_for_results
 from src.ui.app import SECSearchApp
 from setup import setup
 
@@ -24,8 +27,20 @@ def main() -> None:
         "Hybrid": retriever.hybrid_retrieve,
     }
 
+    topic_records = load_topic_records()
+    sentiment_records = load_sentiment_records()
+
+    analysis_functions = {
+        "Topics 2D": partial(plot_topics_for_results, records = topic_records, dims = 2),
+        "Topics 3D": partial(plot_topics_for_results, records = topic_records, dims = 3),
+        "Sentiment by topic": partial(plot_sentiment_for_results, topic_records = topic_records,
+                                    sentiment_records = sentiment_records, group_by = "topic"),
+        "Sentiment by industry": partial(plot_sentiment_for_results, topic_records = topic_records,
+                                        sentiment_records = sentiment_records, group_by = "industry"),
+    }
+
     root = tk.Tk()
-    SECSearchApp(root, search_functions)
+    SECSearchApp(root, search_functions, analysis_functions)
     root.mainloop()
 
 
