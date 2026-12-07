@@ -59,7 +59,20 @@ def load_sentiment_records() -> list[dict]:
     with open(SENTIMENT_FILE, encoding="utf-8") as f:
         return json.load(f)
 
+def get_sentiment_label(polarity: float) -> str:
+    """Name the sentiment of a polarity score.
 
+    Args:
+        polarity (float): Polarity score between -1.0 and 1.0.
+
+    Returns:
+        str: "Negative" if below 0, "Positive" if above 0, "Neutral" if exactly 0.
+    """
+    if polarity < 0:
+        return "Negative"
+    if polarity > 0:
+        return "Positive"
+    return "Neutral"
 
 def plot_sentiment_for_results(results: list[dict], topic_records: list[dict],
                                sentiment_records: list[dict], group_by: str = "topic") -> Figure:
