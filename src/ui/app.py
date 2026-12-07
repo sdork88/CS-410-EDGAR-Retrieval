@@ -2,7 +2,6 @@ import tkinter as tk
 import customtkinter as ctk
 from functools import partial
 from typing import Callable
-import plotly.graph_objects as go
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 from src.postprocessing.sentiment import extract_sentiments, get_sentiment_label
