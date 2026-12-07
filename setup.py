@@ -11,7 +11,7 @@ SETUP_STEPS = [
     (os.path.join(INDEX_DIR, "bm25"), "src.retrieval.build_index"),
     (os.path.join(OUTPUT_DIR, "embeddings.npy"), "src.processing.embed"),
     (os.path.join(OUTPUT_DIR, "topics.json"), "src.postprocessing.cluster"),
-    #('textblob.download_corpora')
+    (os.path.join(OUTPUT_DIR, "sentiment.json"), "src.postprocessing.sentiment"),
 ]
 
 
