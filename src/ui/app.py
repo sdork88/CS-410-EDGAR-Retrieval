@@ -5,6 +5,7 @@ from typing import Callable
 import plotly.graph_objects as go
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
+from src.postprocessing.sentiment import extract_sentiments, get_sentiment_label
 
 class SECSearchApp:
     BG_COLOR: str = "#f6faf8"
@@ -20,6 +21,8 @@ class SECSearchApp:
         "Semantic": {"label": "Similarity", "format": "{:.2f}"},
         "Hybrid": {"label": "Hybrid", "format": "{:.3f}"},
     }
+
+    SENTIMENT_COLORS: dict[str, str] = {"Negative": "#fca5a5", "Neutral": "#d1d5db", "Positive": "#6ee7b7"}
     
     def __init__(self, root: tk.Tk, 
                  search_functions: dict[str, Callable[[str], list[dict]]], 
@@ -238,6 +241,13 @@ class SECSearchApp:
             ctk.CTkLabel(tags, text = text, height = 22, corner_radius = 8,
                          fg_color = self.BG_COLOR, text_color = self.FONT_COLOR,
                          font = (self.FONT_FAMILY, 11)).pack(side = "left", padx = (0, 6))
+
+        # Sentiment tag of the chunk: negative, neutral or positive
+        polarity = extract_sentiments(result["contents"])
+        sentiment_label = get_sentiment_label(polarity)
+        ctk.CTkLabel(tags, text = f"{sentiment_label} ({polarity:+.2f})", height = 22, corner_radius = 8,
+                     fg_color = self.SENTIMENT_COLORS[sentiment_label], text_color = self.FONT_COLOR,
+                     font = (self.FONT_FAMILY, 11)).pack(side = "left", padx = (0, 6))
 
         return header
         
