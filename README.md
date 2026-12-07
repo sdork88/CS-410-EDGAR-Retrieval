@@ -45,22 +45,52 @@ The shared utilities centralize the project's settings and data access. Configur
 
 ## Setup
 
+### Requirements
 Needs Python 3.10 to 3.12 and Java 21 (`brew install openjdk@21` on a Mac).
 
+#### Install Java 21
+
+**Windows**
+```powershell
+winget install EclipseAdoptium.Temurin.21.JDK
+```
+
+Open a new terminal and check that `java -version` shows version 21.
+
+**macOS**
+```bash
+brew install openjdk@21
+```
+
+#### Create the environment and install the dependencies
+
+For Windows:
+```
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+$env:JAVA_HOME = (Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory | Where-Object Name -like "jdk-21*" | Select-Object -First 1).FullName
+pip install -r requirements.txt
+New-Item -ItemType Directory -Force data/corpus, data/index, data/output
+cp .env.example .env
+```
+
+For Mac:
 ```
 python3.12 -m venv .venv
 source .venv/bin/activate
 export JAVA_HOME=$(brew --prefix openjdk@21)
 pip install -r requirements.txt
-sudo apt-get update
-sudo apt-get install python3-tk
 mkdir -p data/corpus data/index data/output
 cp .env.example .env
 ```
+If Tkinter is missing, run `brew install python-tk@3.12`.
 
 Then put your name and email in `SEC_USER_AGENT` in `.env` (the SEC requires it).
 
-Next time, just run `source .venv/bin/activate`.
+#### Next time
+
+Activate the environment again and set `JAVA_HOME` again:
+`.venv\Scripts\Activate.ps1` (Windows) or `source .venv/bin/activate` (macOS/Linux).
 
 ## Processing pipeline
 
@@ -77,7 +107,6 @@ python -m textblob.download_corpora
 Each can also be run by hand, or run `python setup.py` to build everything without opening the UI. Delete an output to rebuild it.
 
 Plotting: fill in `plot_topics(records, dims)` at the bottom of `src/postprocessing/cluster.py` (`dims` is 2 or 3). Get the data with `load_records()`; the fields of each record (topic, year, company, 2D/3D coordinates, hover text, ...) are listed in the comment above `run()`.
-
 
 
 To test the UI run 
