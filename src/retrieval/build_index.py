@@ -1,4 +1,5 @@
 import os
+import sys
 import subprocess
 
 from src.utils.config import CORPUS_DIR, INDEX_DIR
@@ -19,7 +20,7 @@ def build_bm25_index(input_dir: str, index_dir: str):
         return
 
     cmd = [
-        "python", "-m", "pyserini.index.lucene",
+        sys.executable, "-m", "pyserini.index.lucene",
         "--collection", "JsonCollection",
         "--input", input_dir,
         "--index", index_dir,
