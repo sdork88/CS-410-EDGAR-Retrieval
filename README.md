@@ -36,9 +36,9 @@ All three methods return the same structure, a list of chunks with their metadat
 
 The user interface is a local desktop application built with `tkinter` and styled with `customtkinter`. The main window has two tabs, Search and Analysis.
 
-In the Search tab, the user types a query, picks a retrieval method (BM25, Semantic or Hybrid) from a dropdown, and starts the search. Results are drawn as cards. Each card shows the chunk identifier, a score label formatted for the selected method, tags for company, industry and year, and a short text preview. A "View text" button shows the detail view of the full chunk.
+In the Search tab, the user types a query, picks a retrieval method (BM25, Semantic or Hybrid) from a dropdown, the number of results, and starts the search. Results are drawn as cards. Each card shows the chunk identifier, a score label formatted for the selected method, tags for company, industry and year, and a short text preview. A "View text" button shows the detail view of the full chunk.
 
---- TO DO ANALYSIS TAB
+In the Analysis tab, the UI shows the cluster and sentiment analysis graphs, drawn with `matplotlib` and embedded in the window. The user picks a graph from a dropdown and presses "Show plot". Every graph is built from the results of the last search. If the retrieved chunks belong to topics 4 and 5, only those topics are drawn. The cluster graph highlights the retrieved chunks over the rest of their topics in gray, and the sentiment graphs keep only the lines of those topics (or of the industries found in the results). The sentiment graphs plot the mean sentiment per year, with one line per topic or per industry, and each mean is computed over all the chunks of that group, not only the retrieved ones. When no search has been made, or a search returns no results, the cluster and sentiment analysis graphs show all topics and all industries.
 
 ### Utils
 The shared utilities centralize the project's settings and data access. Configuration values are read with `python-dotenv` from environment variables, with defaults for each one. They include the corpus, index and output directories, the number of results returned per query (10), and the BM25 parameters k1 (0.9) and b (0.4).
@@ -107,7 +107,6 @@ python -m textblob.download_corpora
 Each can also be run by hand, or run `python setup.py` to build everything without opening the UI. Delete an output to rebuild it.
 
 Plotting: fill in `plot_topics(records, dims)` at the bottom of `src/postprocessing/cluster.py` (`dims` is 2 or 3). Get the data with `load_records()`; the fields of each record (topic, year, company, 2D/3D coordinates, hover text, ...) are listed in the comment above `run()`.
-
 
 To test the UI run 
 ```
