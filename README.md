@@ -90,10 +90,10 @@ We selected four representative industries with distinct market dynamics: Growin
 These industries are used for illustrative use cases to demonstrate the application's functionalities, rather than conducting a comprehensive economic analysis.
 
 ### Exploratory Questions:
-How do text patterns differ across growing, decreasing, fluctuating industries?
-How do two similar industries show more text similarity?
-How do text in a specific industry change over time?
-How does the same query perform differently or similarly across all industries?
+1. How do text patterns differ across growing, decreasing, fluctuating industries?
+2. How do two similar industries show more text similarity?
+3. How do text in a specific industry change over time?
+4. How does the same query perform differently or similarly across all industries?
 
 ### Industry Background References:
 1. Oil Energy (Fluctuating): https://www.eia.gov/todayinenergy/detail.php?id=67865, EIA — Petroleum Markets Responded to Disruptions in the Middle East in the Second Quarter, U.S. Energy Information Administration, 2026.7
