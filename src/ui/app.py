@@ -1,8 +1,10 @@
 import tkinter as tk
-from tkinter import ttk
 import customtkinter as ctk
 from functools import partial
 from typing import Callable
+import plotly.graph_objects as go
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.figure import Figure
 
 class SECSearchApp:
     BG_COLOR: str = "#f6faf8"
@@ -19,18 +21,24 @@ class SECSearchApp:
         "Hybrid": {"label": "Hybrid", "format": "{:.3f}"},
     }
     
-    def __init__(self, root: tk.Tk, search_functions: dict[str, Callable[[str], list[dict]]]):
+    def __init__(self, root: tk.Tk, 
+                 search_functions: dict[str, Callable[[str], list[dict]]], 
+                 analysis_functions: dict[str, Callable[[], Figure]]):
         """
         Build the main window and its widgets.
         Args:
             root (tk.Tk): Main Tkinker window.
             search_functions (dict[str, Callable[[str], list[dict]]]): Dropdown label mapped
                 to the function that runs that search, e.g. {"BM25": retriever.bm25_retrieve}
+            analysis_functions: dict[str, Callable[[], Figure]]: Dropdown label mapped
+                to the function that builds that plot, e.g. {"Topics 2D": partial(plot_topics, dims = 2)}
         Returns:
             None: Widgets are created.
         """
         self.root = root
         self.search_functions = search_functions
+        self.analysis_functions = analysis_functions
+        self.last_results = []
 
         # Set background color
         root.configure(bg = self.BG_COLOR)
@@ -102,6 +110,16 @@ class SECSearchApp:
                                                  font = (self.FONT_FAMILY, 13))
         self.search_type_menu.grid(row = 0, column = 1, padx=(8, 0))
 
+        # Dropdown to choose how many results to show
+        self.k_menu = ctk.CTkOptionMenu(self.search_bar, values = ["5", "10", "20", "50"], width = 70,
+                                        height = 36, corner_radius = 12, fg_color = self.SURFACE_COLOR,
+                                        button_color = self.SURFACE_COLOR, text_color = self.FONT_COLOR,
+                                        dropdown_fg_color = self.BG_COLOR, dropdown_text_color = self.FONT_COLOR,
+                                        dropdown_hover_color = self.SURFACE_COLOR, bg_color = self.BG_COLOR,
+                                        font = (self.FONT_FAMILY, 13))
+        self.k_menu.set("10")
+        self.k_menu.grid(row = 0, column = 2, padx = (8, 0))
+
         # Search button 
         self.search_button = ctk.CTkButton(self.search_bar, text = "Search", width = 80,
                                                  height = 36, corner_radius = 12, fg_color = self.ACCENT_COLOR,
@@ -109,15 +127,8 @@ class SECSearchApp:
                                                  bg_color = self.BG_COLOR, font = (self.FONT_FAMILY, 13),
                                                  command = self.on_search)
         
-        self.search_button.grid(row = 0, column = 2, padx=(8, 0))
+        self.search_button.grid(row = 0, column = 3, padx=(8, 0))
         self.search_input.bind("<Return>", self.on_search)
-
-        # PLACE HOLDERS REMOVE
-        tk.Label(self.analysis_tab, text = "Analysis tab", bg = self.BG_COLOR, fg = self.FONT_COLOR).pack(pady = 40)
-        self.status_label = tk.Label(self.search_tab, text = "", bg = self.BG_COLOR,
-                                     fg = self.FONT_COLOR, font = (self.FONT_FAMILY, 12))
-        self.status_label.pack(pady = 10)
-        #--------------------------
 
         # Scrollable area where the result cards are placed
         self.results_frame = ctk.CTkScrollableFrame(
@@ -130,8 +141,41 @@ class SECSearchApp:
         # Detail view
         self.detail_frame = ctk.CTkFrame(self.search_tab, fg_color = self.BG_COLOR, corner_radius = 0)
 
+        # Status line to show number of results
+        self.status_label = tk.Label(self.search_tab, text = "", bg = self.BG_COLOR,
+                                     fg = self.FONT_COLOR, font = (self.FONT_FAMILY, 12))
+        self.status_label.pack(pady = 10)
+
         # Start on the Search tab
         self.show_tab("Search")
+
+        # Analysis tab: pick a plot and open it
+        self.analysis_bar = tk.Frame(self.analysis_tab, bg = self.BG_COLOR)
+        self.analysis_bar.pack(fill = "x", padx = 10, pady = 20)
+        self.analysis_bar.columnconfigure(0, weight = 1)
+
+        self.analysis_menu = ctk.CTkOptionMenu(self.analysis_bar, values = list(self.analysis_functions),
+                                               height = 36, corner_radius = 12, fg_color = self.SURFACE_COLOR,
+                                               button_color = self.SURFACE_COLOR, text_color = self.FONT_COLOR,
+                                               dropdown_fg_color = self.BG_COLOR, dropdown_text_color = self.FONT_COLOR,
+                                               dropdown_hover_color = self.SURFACE_COLOR, bg_color = self.BG_COLOR,
+                                               font = (self.FONT_FAMILY, 13))
+        self.analysis_menu.grid(row = 0, column = 0, sticky = "ew")
+
+        self.analysis_button = ctk.CTkButton(self.analysis_bar, text = "Show plot", width = 100,
+                                             height = 36, corner_radius = 12, fg_color = self.ACCENT_COLOR,
+                                             hover_color = self.ACCENT_COLOR, text_color = self.FONT_COLOR,
+                                             bg_color = self.BG_COLOR, font = (self.FONT_FAMILY, 13),
+                                             command = self.on_show_plot)
+        self.analysis_button.grid(row = 0, column = 1, padx = (8, 0))
+
+        self.analysis_status = tk.Label(self.analysis_tab, text = "", bg = self.BG_COLOR,
+                                        fg = self.FONT_COLOR, font = (self.FONT_FAMILY, 12))
+        self.analysis_status.pack(pady = 10)
+
+        # Area where the selected plot is embedded
+        self.plot_frame = tk.Frame(self.analysis_tab, bg = self.BG_COLOR)
+        self.plot_frame.pack(fill = "both", expand = True, padx = 10, pady = (0, 10))
 
 
     def show_tab(self, name: str) -> None:
@@ -209,10 +253,12 @@ class SECSearchApp:
         """
         query = self.search_input.get().strip()
         search_type = self.search_type_menu.get()
-        results = self.search_functions[search_type](query)
+        k = int(self.k_menu.get())
+        results = self.search_functions[search_type](query, k = k)
 
         message = f"{len(results)} results for '{query}' with {search_type}"
         self.status_label.configure(text = message)
+        self.last_results = results
         self.show_results(results, search_type)
 
     def show_results(self, results: list[dict], search_type: str) -> None:
@@ -323,3 +369,27 @@ class SECSearchApp:
         """
         self.detail_frame.pack_forget()
         self.results_frame.pack(fill = "both", expand = True, padx = 10, pady = (0, 10))
+
+    def on_show_plot(self) -> None:
+        """Build the selected plot and embed it in the Analysis tab.
+
+        Returns:
+            None
+        """
+        name = self.analysis_menu.get()
+        self.analysis_status.configure(text = f"Building '{name}'...")
+        self.root.update_idletasks()
+
+        figure = self.analysis_functions[name](self.last_results)
+
+        # Remove the previous plot
+        for child in self.plot_frame.winfo_children():
+            child.destroy()
+        # Embed new one
+        canvas = FigureCanvasTkAgg(figure, master = self.plot_frame)
+        toolbar = NavigationToolbar2Tk(canvas, self.plot_frame, pack_toolbar = False)
+        toolbar.update()
+        toolbar.pack(side = "bottom", fill = "x")
+        canvas.get_tk_widget().pack(fill = "both", expand = True)
+        canvas.draw()
+        self.analysis_status.configure(text = "")
