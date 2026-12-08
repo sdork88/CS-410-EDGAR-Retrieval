@@ -101,7 +101,7 @@ python -m src.ingestion.ingest        # data/corpus/*.jsonl
 python -m src.retrieval.build_index   # data/index/bm25
 python -m src.processing.embed        # data/output/embeddings.npy
 python -m src.postprocessing.cluster  # data/output/topics.json
-python -m textblob.download_corpora
+python -m src.postprocessing.sentiment # data/output/sentiment.json
 ```
 
 Each can also be run by hand, or run `python setup.py` to build everything without opening the UI. Delete an output to rebuild it.
