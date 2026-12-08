@@ -139,6 +139,11 @@ These industries are used for illustrative use cases to demonstrate the applicat
 
 - **Yilin** developed 2D and 3D visualizations of the clustering results using Matplotlib, allowing users to explore detailed information by hovering individual data points and gain insights into underlying patterns. Yilin also proposed the idea of comparative analysis of the industries with distinct market analysis and collected data to support the industry selections and analysis.
 
-- **Andrea** built the text cleaning step, which removes table-like lines, boilerplate expressions and page headers. She then wrote the fixed-size chunking, with 1,000-character chunks and a 10% overlap so that an idea is not cut in half at a boundary. Next, she built the BM25 search, covering both the indexing and the retrieval. Finally, she built the UI in Tkinter, with two tabs: the Search tab, whose result cards include a sentiment tag, and the Analysis tab, where she integrated the cluster results and implemented the sentiment analysis graphs. 
+- **Andrea** built the text cleaning step, which removes table-like lines, boilerplate expressions and page headers. She then wrote the fixed-size chunking, with 1,000-character chunks and a 10% overlap so that an idea is not cut in half at a boundary. Next, she built the BM25 search, covering both the indexing and the retrieval. Finally, she built the UI in Tkinter, with two tabs: the Search tab, whose result cards include a sentiment tag, and the Analysis tab, where she integrated the cluster results and implemented the sentiment analysis graphs.
+
+## Software usage tutorial presentation:
+https://mediaspace.illinois.edu/media/t/1_u0zbeh7w
+
+
 
 
