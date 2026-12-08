@@ -132,6 +132,11 @@ class SECSearchApp:
         self.search_button.grid(row = 0, column = 3, padx=(8, 0))
         self.search_input.bind("<Return>", self.on_search)
 
+        # Status line to show number of results
+        self.status_label = tk.Label(self.search_tab, text = "", bg = self.BG_COLOR,
+                                     fg = self.FONT_COLOR, font = (self.FONT_FAMILY, 12))
+        self.status_label.pack(side = "bottom", pady = 10)
+
         # Scrollable area where the result cards are placed
         self.results_frame = ctk.CTkScrollableFrame(
             self.search_tab, fg_color = self.BG_COLOR, corner_radius = 0,
@@ -142,11 +147,6 @@ class SECSearchApp:
 
         # Detail view
         self.detail_frame = ctk.CTkFrame(self.search_tab, fg_color = self.BG_COLOR, corner_radius = 0)
-
-        # Status line to show number of results
-        self.status_label = tk.Label(self.search_tab, text = "", bg = self.BG_COLOR,
-                                     fg = self.FONT_COLOR, font = (self.FONT_FAMILY, 12))
-        self.status_label.pack(pady = 10)
 
         # Start on the Search tab
         self.show_tab("Search")
